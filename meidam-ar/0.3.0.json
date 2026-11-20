@@ -1,0 +1,491 @@
+{
+    "acronym": "MEIDAM-AR",
+    "title": "Modelo Estándar de Intercambio de Datos Abiertos de Mascotas de Argentina",
+    "publisher": "Misión Mascota",
+    "version": "0.3.0",
+    "status": "draft",
+    "released_at": "2026-11-20",
+    "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+    },
+    "purpose": [
+        "MEIDAM-AR define un lenguaje formal y uniforme para describir mascotas y sus casos (pérdidas, hallazgos y avistamientos), de modo que cualquier sistema pueda producir, intercambiar y procesar estos datos sin ambigüedad.",
+        "Los nombres de campos y los códigos de valores están en inglés y coinciden con los que Misión Mascota utiliza internamente. Cada valor lleva su etiqueta en español, que es la que debe mostrarse a las personas usuarias.",
+        "Esta versión es un borrador: puede cambiar antes de la versión 1.0.0."
+    ],
+    "conventions": [
+        {"term": "Códigos", "text": "Los valores enumerados se intercambian siempre por su código, nunca por su etiqueta. Las etiquetas en español son de referencia para la interfaz de usuario."},
+        {"term": "null / ausente", "text": "No reportado: nadie informó el dato."},
+        {"term": "U", "text": "En los rasgos de la mascota (sexo y campos Sí/No): observado, no determinable. Alguien miró y no pudo establecerlo. En el estado de un caso, U significa No contactable."},
+        {"term": "Fechas", "text": "ISO 8601, formato AAAA-MM-DD."},
+        {"term": "Países", "text": "ISO 3166-1 alfa-2, dos letras en mayúsculas (AR)."},
+        {"term": "Documento", "text": "Un documento lleva una mascota (pet) y, opcionalmente, uno solo de sus casos: lost_pet, found_pet o seen_pet. La clave misma indica el tipo de caso."},
+        {"term": "Unidades", "text": "Peso en kilogramos (kg), altura en centímetros (cm)."},
+        {"term": "Colores", "text": "Hexadecimal #RRGGBB en mayúsculas, restringido a la paleta cerrada de cada campo."},
+        {"term": "Obsoleto", "text": "Un campo obsoleto se sigue aceptando, pero los productores deben preferir su reemplazo. Se retira solo en una versión mayor."},
+        {"term": "Origen", "text": "Cada caso lleva origin: quién lo publicó (publisher, su dominio), con qué identificador y en qué dirección. El par publisher + id identifica al caso entre plataformas."},
+        {"term": "Contacto", "text": "Los datos de contacto nunca forman parte del estándar. El único camino hacia la familia o hacia quien tiene a la mascota es origin.url."},
+        {"term": "Fotos", "text": "Solo fotos del animal, públicas en su plataforma de origen. Nunca afiches (suelen tener teléfonos o direcciones) ni fotos con personas."},
+        {"term": "Versionado", "text": "SemVer. Una versión menor agrega campos o valores; una versión mayor rompe la compatibilidad."}
+    ],
+    "palettes": {
+        "coat": [
+            {"code": "#000000", "label": "Negro"},
+            {"code": "#FFFFFF", "label": "Blanco"},
+            {"code": "#FFFDD0", "label": "Crema"},
+            {"code": "#E5AA70", "label": "Arena / Beige"},
+            {"code": "#FFD700", "label": "Marrón Dorado"},
+            {"code": "#B5651D", "label": "Marrón Madera"},
+            {"code": "#654321", "label": "Marrón Chocolate"},
+            {"code": "#A52A2A", "label": "Marrón Rojizo"},
+            {"code": "#808080", "label": "Gris"},
+            {"code": "#C0C0C0", "label": "Plata"},
+            {"code": "#8099B2", "label": "Azul Grisáceo"}
+        ],
+        "eyes": [
+            {"code": "#5A3C28", "label": "Marrón Oscuro"},
+            {"code": "#C58E55", "label": "Marrón Claro / Ámbar"},
+            {"code": "#997C57", "label": "Avellana"},
+            {"code": "#81878B", "label": "Gris"},
+            {"code": "#6B8E23", "label": "Verde Oliva"},
+            {"code": "#6495ED", "label": "Azul Cielo"}
+        ],
+        "collar": [
+            {"code": "#000000", "label": "Negro"},
+            {"code": "#FFFFFF", "label": "Blanco"},
+            {"code": "#FF0000", "label": "Rojo"},
+            {"code": "#00FF00", "label": "Verde"},
+            {"code": "#0000FF", "label": "Azul"},
+            {"code": "#FFFF00", "label": "Amarillo"},
+            {"code": "#FFA500", "label": "Naranja"},
+            {"code": "#800080", "label": "Púrpura"},
+            {"code": "#00FFFF", "label": "Cian"},
+            {"code": "#FFC0CB", "label": "Rosa"},
+            {"code": "#808080", "label": "Gris"},
+            {"code": "#800000", "label": "Granate"},
+            {"code": "#008000", "label": "Verde Oscuro"},
+            {"code": "#000080", "label": "Azul Marino"},
+            {"code": "#FFD700", "label": "Dorado"},
+            {"code": "#A52A2A", "label": "Marrón"}
+        ]
+    },
+    "entities": [
+        {
+            "key": "pet",
+            "label": "Mascota",
+            "description": "Las características de un animal, independientes de cualquier caso. Es la fuente autoritativa de sus rasgos.",
+            "groups": [
+                {
+                    "label": "Identidad",
+                    "fields": [
+                        {"name": "species", "type": "string", "required": true, "label": "Especie", "values": [
+                            {"code": "D", "label": "Perro"},
+                            {"code": "C", "label": "Gato"}
+                        ]},
+                        {"name": "name", "type": "string", "maxLength": 255, "label": "Nombre"},
+                        {"name": "name_response", "type": "boolean", "label": "Responde a su nombre"},
+                        {"name": "gender", "type": "string", "label": "Sexo", "values": [
+                            {"code": "M", "label": "Macho"},
+                            {"code": "F", "label": "Hembra"},
+                            {"code": "U", "label": "Sin determinar"}
+                        ]},
+                        {"name": "breed", "type": "string", "maxLength": 255, "label": "Raza", "notes": "Texto libre. Un catálogo de razas está previsto."},
+                        {"name": "is_pure_bred", "type": "boolean", "label": "De raza pura"},
+                        {"name": "date_of_birth", "type": "string", "format": "date", "label": "Fecha de nacimiento"},
+                        {"name": "is_exact_dob", "type": "boolean", "label": "Fecha de nacimiento exacta", "notes": "false indica que date_of_birth es aproximada."},
+                        {"name": "is_neutered", "type": "string", "label": "Castrado/a", "values": [
+                            {"code": "Y", "label": "Sí"},
+                            {"code": "N", "label": "No"},
+                            {"code": "U", "label": "Sin determinar"}
+                        ]}
+                    ]
+                },
+                {
+                    "label": "Rasgos físicos",
+                    "fields": [
+                        {"name": "size", "type": "integer", "label": "Tamaño", "values": [
+                            {"code": 1, "label": "Mini / Toy"},
+                            {"code": 2, "label": "Pequeño"},
+                            {"code": 3, "label": "Mediano"},
+                            {"code": 4, "label": "Grande"},
+                            {"code": 5, "label": "Gigante"}
+                        ]},
+                        {"name": "weight_kg", "type": "number", "minimum": 0, "maximum": 999.99, "unit": "kg", "label": "Peso", "notes": "Hasta dos decimales."},
+                        {"name": "height_cm", "type": "integer", "minimum": 0, "maximum": 65535, "unit": "cm", "label": "Altura a la cruz"}
+                    ]
+                },
+                {
+                    "label": "Pelaje y ojos",
+                    "fields": [
+                        {"name": "coat_length", "type": "integer", "label": "Largo del pelaje", "values": [
+                            {"code": 0, "label": "Sin pelo"},
+                            {"code": 1, "label": "Pelo corto"},
+                            {"code": 2, "label": "Pelo medio"},
+                            {"code": 3, "label": "Pelo largo"}
+                        ]},
+                        {"name": "coat_pattern", "type": "string", "label": "Patrón del pelaje", "values": [
+                            {"code": "S", "label": "Sólido (un solo color)"},
+                            {"code": "B", "label": "Bicolor"},
+                            {"code": "T", "label": "Tricolor"},
+                            {"code": "A", "label": "Atigrado / brindle"},
+                            {"code": "M", "label": "Manchado"},
+                            {"code": "P", "label": "Moteado / ruano"},
+                            {"code": "C", "label": "Carey"},
+                            {"code": "I", "label": "Siamés (puntos)"}
+                        ]},
+                        {"name": "coat_color_1", "type": "string", "palette": "coat", "label": "Color de pelaje principal"},
+                        {"name": "coat_color_2", "type": "string", "palette": "coat", "label": "Color de pelaje secundario"},
+                        {"name": "coat_color_3", "type": "string", "palette": "coat", "label": "Color de pelaje terciario"},
+                        {"name": "eyes_color", "type": "string", "palette": "eyes", "label": "Color de ojos"},
+                        {"name": "eyes_color_2", "type": "string", "palette": "eyes", "label": "Color del segundo ojo", "notes": "Solo ante heterocromía (ojos de distinto color)."}
+                    ]
+                },
+                {
+                    "label": "Cola y orejas",
+                    "fields": [
+                        {"name": "tail_type", "type": "string", "label": "Tipo de cola", "values": [
+                            {"code": "L", "label": "Larga"},
+                            {"code": "M", "label": "Media"},
+                            {"code": "C", "label": "Corta"},
+                            {"code": "E", "label": "Enroscada"},
+                            {"code": "X", "label": "Cortada (amputada)"},
+                            {"code": "U", "label": "Muñón"},
+                            {"code": "N", "label": "Sin cola (de nacimiento)"}
+                        ]},
+                        {"name": "tail_length", "type": "integer", "label": "Cola", "deprecated": "tail_type", "values": [
+                            {"code": 0, "label": "Sin cola (cortada)"},
+                            {"code": 1, "label": "Con cola (natural)"}
+                        ]},
+                        {"name": "tail_notes", "type": "string", "maxLength": 255, "label": "Detalle de la cola"},
+                        {"name": "ear_type", "type": "string", "label": "Tipo de orejas", "values": [
+                            {"code": "E", "label": "Erguidas / paradas"},
+                            {"code": "C", "label": "Caídas"},
+                            {"code": "S", "label": "Semierguidas (quebradas)"},
+                            {"code": "X", "label": "Cortadas"},
+                            {"code": "P", "label": "Muy peludas / con flecos"}
+                        ]}
+                    ]
+                },
+                {
+                    "label": "Identificación",
+                    "fields": [
+                        {"name": "collar", "type": "string", "label": "Collar", "values": [
+                            {"code": "Y", "label": "Sí"},
+                            {"code": "N", "label": "No"},
+                            {"code": "U", "label": "Sin determinar"}
+                        ]},
+                        {"name": "collar_color", "type": "string", "palette": "collar", "label": "Color del collar"},
+                        {"name": "collar_description", "type": "string", "maxLength": 255, "label": "Descripción del collar"},
+                        {"name": "idtag", "type": "string", "label": "Chapita identificatoria", "values": [
+                            {"code": "Y", "label": "Sí"},
+                            {"code": "N", "label": "No"},
+                            {"code": "U", "label": "Sin determinar"}
+                        ]},
+                        {"name": "idtag_description", "type": "string", "maxLength": 255, "label": "Descripción de la chapita"},
+                        {"name": "description", "type": "string", "label": "Descripción", "notes": "Texto libre: señas particulares, comportamiento, contexto."}
+                    ]
+                },
+                {
+                    "label": "Fotos",
+                    "fields": [
+                        {"name": "photos", "type": "array", "items": "photo", "maxItems": 10, "label": "Fotos", "notes": "La primera es la principal."}
+                    ]
+                }
+            ],
+            "example": {
+                "species": "D",
+                "name": "Toby",
+                "name_response": true,
+                "gender": "M",
+                "breed": "Mestizo",
+                "is_pure_bred": false,
+                "date_of_birth": "2021-03-01",
+                "is_exact_dob": false,
+                "is_neutered": "Y",
+                "size": 3,
+                "weight_kg": 14.5,
+                "coat_length": 1,
+                "coat_pattern": "B",
+                "coat_color_1": "#654321",
+                "coat_color_2": "#FFFFFF",
+                "eyes_color": "#5A3C28",
+                "tail_type": "L",
+                "ear_type": "C",
+                "collar": "Y",
+                "collar_color": "#FF0000",
+                "idtag": "N",
+                "description": "Mancha blanca en el pecho, muy sociable.",
+                "photos": [
+                    {
+                        "url": "https://misionmascota.org/storage/1842/toby.jpg",
+                        "thumbnail_url": "https://misionmascota.org/storage/1842/conversions/toby-thumbnail.jpg"
+                    }
+                ]
+            }
+        },
+        {
+            "key": "lost_pet",
+            "exclusive": "case",
+            "label": "Mascota perdida",
+            "description": "Una familia busca a su mascota. Se intercambia junto a la mascota que describe.",
+            "groups": [
+                {
+                    "label": "Caso",
+                    "fields": [
+                        {"name": "status", "type": "string", "required": true, "label": "Estado", "values": [
+                            {"code": "A", "label": "Activo"},
+                            {"code": "T", "label": "Adoptado"},
+                            {"code": "D", "label": "Fallecido"},
+                            {"code": "R", "label": "Reunido"},
+                            {"code": "E", "label": "Expirado"},
+                            {"code": "I", "label": "Desistido"},
+                            {"code": "U", "label": "No contactable"}
+                        ]},
+                        {"name": "lost_at", "type": "string", "format": "date", "required": true, "label": "Fecha de la pérdida"},
+                        {"name": "reported_at", "type": "string", "format": "date", "label": "Fecha del reporte"},
+                        {"name": "reunited_at", "type": "string", "format": "date", "label": "Fecha del reencuentro", "notes": "Solo con status R."},
+                        {"name": "source", "type": "string", "label": "Origen", "values": [
+                            {"code": "INTERNAL", "label": "Interno"},
+                            {"code": "INSTAGRAM", "label": "Instagram"}
+                        ], "notes": "Dónde se publicó el caso originalmente."},
+                        {"name": "location", "type": "object", "ref": "location", "required": true, "label": "Lugar de la pérdida"},
+                        {"name": "origin", "type": "object", "ref": "origin", "required": true, "label": "Origen del caso"}
+                    ]
+                },
+                {
+                    "label": "Relato y recompensa",
+                    "fields": [
+                        {"name": "storytelling", "type": "string", "label": "Relato", "notes": "Texto libre: qué pasó y cómo."},
+                        {"name": "reward_optin", "type": "boolean", "label": "Ofrece recompensa", "notes": "Solo indica que hay recompensa. El monto es privado y no se intercambia."}
+                    ]
+                }
+            ],
+            "example": {
+                "status": "A",
+                "source": "INTERNAL",
+                "origin": {
+                    "publisher": "misionmascota.org",
+                    "id": "MMN 1842",
+                    "url": "https://misionmascota.org/mascota/ficha/1842"
+                },
+                "lost_at": "2026-11-15",
+                "reported_at": "2026-11-16",
+                "location": {
+                    "country": "AR",
+                    "state": "Buenos Aires",
+                    "city": "Lanús",
+                    "zone": "Remedios de Escalada",
+                    "postal_code": "1826",
+                    "street": "Av. Hipólito Yrigoyen y 29 de Septiembre",
+                    "lat": -34.727,
+                    "lng": -58.395
+                },
+                "storytelling": "Se asustó con la pirotecnia y salió por el portón.",
+                "reward_optin": true
+            }
+        },
+        {
+            "key": "found_pet",
+            "exclusive": "case",
+            "label": "Mascota encontrada",
+            "description": "Alguien tiene a una mascota que encontró, en tránsito, y busca a su familia. Se intercambia junto a la mascota que describe.",
+            "groups": [
+                {
+                    "label": "Caso",
+                    "fields": [
+                        {"name": "status", "type": "string", "required": true, "label": "Estado", "values": [
+                            {"code": "A", "label": "Activo"},
+                            {"code": "T", "label": "Adoptado"},
+                            {"code": "D", "label": "Fallecido"},
+                            {"code": "R", "label": "Reunido"},
+                            {"code": "E", "label": "Expirado"},
+                            {"code": "I", "label": "Desistido"},
+                            {"code": "U", "label": "No contactable"}
+                        ]},
+                        {"name": "found_at", "type": "string", "format": "date", "required": true, "label": "Fecha del hallazgo"},
+                        {"name": "reported_at", "type": "string", "format": "date", "label": "Fecha del reporte"},
+                        {"name": "reunited_at", "type": "string", "format": "date", "label": "Fecha del reencuentro", "notes": "Solo con status R."},
+                        {"name": "source", "type": "string", "label": "Origen", "values": [
+                            {"code": "INTERNAL", "label": "Interno"},
+                            {"code": "INSTAGRAM", "label": "Instagram"}
+                        ], "notes": "Dónde se publicó el caso originalmente."},
+                        {"name": "location", "type": "object", "ref": "location", "required": true, "label": "Lugar del hallazgo", "notes": "Dónde se encontró a la mascota, no dónde está en tránsito."},
+                        {"name": "origin", "type": "object", "ref": "origin", "required": true, "label": "Origen del caso"}
+                    ]
+                },
+                {
+                    "label": "Relato",
+                    "fields": [
+                        {"name": "storytelling", "type": "string", "label": "Relato", "notes": "Texto libre: cómo y en qué estado se la encontró."}
+                    ]
+                },
+                {
+                    "label": "Tránsito",
+                    "fields": [
+                        {"name": "adoption_flagged_at", "type": "string", "format": "date", "label": "En adopción desde", "notes": "Quien la tiene la ofrece en adopción. El caso sigue activo: la familia todavía puede aparecer."},
+                        {"name": "transit_flagged_at", "type": "string", "format": "date", "label": "Busca nuevo tránsito desde", "notes": "Quien la tiene ya no puede alojarla."},
+                        {"name": "transit_reason", "type": "string", "label": "Motivo del pedido de tránsito"}
+                    ]
+                }
+            ],
+            "example": {
+                "status": "A",
+                "source": "INTERNAL",
+                "origin": {
+                    "publisher": "misionmascota.org",
+                    "id": "MMN 1907",
+                    "url": "https://misionmascota.org/mascota/ficha/1907"
+                },
+                "found_at": "2026-11-17",
+                "reported_at": "2026-11-17",
+                "location": {
+                    "country": "AR",
+                    "state": "Buenos Aires",
+                    "city": "Lanús",
+                    "zone": "Monte Chingolo",
+                    "postal_code": "1825",
+                    "street": "Camino General Belgrano y Río de Janeiro",
+                    "lat": -34.733,
+                    "lng": -58.352
+                },
+                "storytelling": "Estaba en la parada del colectivo, asustado pero sano."
+            }
+        },
+        {
+            "key": "seen_pet",
+            "exclusive": "case",
+            "label": "Mascota avistada",
+            "description": "Alguien vio a una mascota que parecía perdida, sin retenerla. Se intercambia junto a la mascota que describe.",
+            "groups": [
+                {
+                    "label": "Caso",
+                    "fields": [
+                        {"name": "status", "type": "string", "required": true, "label": "Estado", "values": [
+                            {"code": "A", "label": "Activo"},
+                            {"code": "T", "label": "Adoptado"},
+                            {"code": "D", "label": "Fallecido"},
+                            {"code": "R", "label": "Reunido"},
+                            {"code": "E", "label": "Expirado"},
+                            {"code": "I", "label": "Desistido"},
+                            {"code": "U", "label": "No contactable"}
+                        ]},
+                        {"name": "seen_at", "type": "string", "format": "date", "required": true, "label": "Fecha del avistamiento"},
+                        {"name": "reported_at", "type": "string", "format": "date", "label": "Fecha del reporte"},
+                        {"name": "reunited_at", "type": "string", "format": "date", "label": "Fecha del reencuentro", "notes": "Solo con status R."},
+                        {"name": "source", "type": "string", "label": "Origen", "values": [
+                            {"code": "INTERNAL", "label": "Interno"},
+                            {"code": "INSTAGRAM", "label": "Instagram"}
+                        ], "notes": "Dónde se publicó el caso originalmente."},
+                        {"name": "location", "type": "object", "ref": "location", "required": true, "label": "Lugar del avistamiento"},
+                        {"name": "origin", "type": "object", "ref": "origin", "required": true, "label": "Origen del caso"}
+                    ]
+                }
+            ],
+            "example": {
+                "status": "A",
+                "source": "INTERNAL",
+                "origin": {
+                    "publisher": "misionmascota.org",
+                    "id": "MMN 1911",
+                    "url": "https://misionmascota.org/mascota/ficha/1911"
+                },
+                "seen_at": "2026-11-16",
+                "location": {
+                    "country": "AR",
+                    "state": "Buenos Aires",
+                    "city": "Lanús",
+                    "zone": "Valentín Alsina",
+                    "street": "Av. Remedios de Escalada de San Martín y Margarita Weild",
+                    "lat": -34.67,
+                    "lng": -58.412
+                }
+            }
+        },
+        {
+            "key": "location",
+            "embedded": true,
+            "label": "Ubicación",
+            "description": "Dónde ocurrió un caso. No es una clave del documento: se usa dentro de lost_pet, found_pet y seen_pet. La altura exacta de la calle no forma parte del estándar, para no exponer domicilios.",
+            "groups": [
+                {
+                    "label": "Ubicación",
+                    "fields": [
+                        {"name": "country", "type": "string", "pattern": "^[A-Z]{2}$", "label": "País", "notes": "Código ISO 3166-1 alfa-2 en mayúsculas, por ejemplo AR."},
+                        {"name": "state", "type": "string", "required": true, "label": "Provincia", "values": [
+                            {"code": "Ciudad Autónoma de Buenos Aires", "label": "Ciudad Autónoma de Buenos Aires"},
+                            {"code": "Buenos Aires", "label": "Buenos Aires"},
+                            {"code": "Catamarca", "label": "Catamarca"},
+                            {"code": "Chaco", "label": "Chaco"},
+                            {"code": "Chubut", "label": "Chubut"},
+                            {"code": "Córdoba", "label": "Córdoba"},
+                            {"code": "Corrientes", "label": "Corrientes"},
+                            {"code": "Entre Ríos", "label": "Entre Ríos"},
+                            {"code": "Formosa", "label": "Formosa"},
+                            {"code": "Jujuy", "label": "Jujuy"},
+                            {"code": "La Pampa", "label": "La Pampa"},
+                            {"code": "La Rioja", "label": "La Rioja"},
+                            {"code": "Mendoza", "label": "Mendoza"},
+                            {"code": "Misiones", "label": "Misiones"},
+                            {"code": "Neuquén", "label": "Neuquén"},
+                            {"code": "Río Negro", "label": "Río Negro"},
+                            {"code": "Salta", "label": "Salta"},
+                            {"code": "San Juan", "label": "San Juan"},
+                            {"code": "San Luis", "label": "San Luis"},
+                            {"code": "Santa Cruz", "label": "Santa Cruz"},
+                            {"code": "Santa Fe", "label": "Santa Fe"},
+                            {"code": "Santiago del Estero", "label": "Santiago del Estero"},
+                            {"code": "Tierra del Fuego", "label": "Tierra del Fuego"},
+                            {"code": "Tucumán", "label": "Tucumán"}
+                        ]},
+                        {"name": "city", "type": "string", "maxLength": 50, "label": "Ciudad o partido"},
+                        {"name": "zone", "type": "string", "maxLength": 80, "label": "Barrio o localidad"},
+                        {"name": "postal_code", "type": "string", "maxLength": 255, "label": "Código postal", "notes": "Cuatro dígitos (1826) o una letra y cuatro dígitos (B1826)."},
+                        {"name": "street", "type": "string", "maxLength": 255, "label": "Calle o intersección", "notes": "Sin altura."},
+                        {"name": "lat", "type": "number", "minimum": -90, "maximum": 90, "label": "Latitud", "notes": "WGS 84, grados decimales. Hasta tres decimales (unos 110 m) al intercambiar, para no señalar un domicilio."},
+                        {"name": "lng", "type": "number", "minimum": -180, "maximum": 180, "label": "Longitud", "notes": "WGS 84, grados decimales. Hasta tres decimales (unos 110 m) al intercambiar, para no señalar un domicilio."}
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "origin",
+            "embedded": true,
+            "label": "Origen",
+            "description": "Quién publicó el caso y dónde verlo. Es la única vía de contacto: quien reconozca a la mascota sigue url y se comunica en la plataforma de origen.",
+            "groups": [
+                {
+                    "label": "Origen",
+                    "fields": [
+                        {"name": "publisher", "type": "string", "format": "hostname", "required": true, "label": "Plataforma", "notes": "Dominio de la plataforma que publicó el caso, por ejemplo misionmascota.org."},
+                        {"name": "id", "type": "string", "maxLength": 255, "pattern": "^[^,]+$", "required": true, "label": "Identificador", "notes": "Identificador del caso en esa plataforma. Estable: no cambia si el caso se edita. Sin comas."},
+                        {"name": "url", "type": "string", "format": "uri", "required": true, "label": "Dirección del caso", "notes": "Página pública del caso en la plataforma de origen."}
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "photo",
+            "embedded": true,
+            "label": "Foto",
+            "description": "Una foto del animal, servida por su plataforma de origen.",
+            "groups": [
+                {
+                    "label": "Foto",
+                    "fields": [
+                        {"name": "url", "type": "string", "format": "uri", "required": true, "label": "Imagen", "notes": "Tamaño completo, apta para comparar imágenes."},
+                        {"name": "thumbnail_url", "type": "string", "format": "uri", "label": "Miniatura"}
+                    ]
+                }
+            ]
+        }
+    ],
+    "planned": [
+        "Catálogo de razas."
+    ],
+    "changelog": [
+        {"version": "0.3.0", "date": "2026-11-20", "text": "Origen del caso (origin), fotos del animal y coordenadas de hasta tres decimales al intercambiar."},
+        {"version": "0.2.0", "date": "2026-11-20", "text": "Casos lost_pet, found_pet y seen_pet, con su ubicación."},
+        {"version": "0.1.0", "date": "2026-11-19", "text": "Borrador inicial: estructura de la mascota."}
+    ]
+}

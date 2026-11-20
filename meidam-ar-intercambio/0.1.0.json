@@ -1,0 +1,391 @@
+{
+    "acronym": "MEIDAM-AR Intercambio",
+    "title": "Protocolo de intercambio de casos entre plataformas de MEIDAM-AR",
+    "publisher": "Misión Mascota",
+    "version": "0.1.0",
+    "status": "draft",
+    "released_at": "2026-11-20",
+    "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/deed.es"
+    },
+    "data_version": "0.3.0",
+    "base_path": "/meidam/v1",
+    "purpose": [
+        "MEIDAM-AR Intercambio define cómo dos plataformas de búsqueda de mascotas comparten casos de pérdida, hallazgo y avistamiento descritos con MEIDAM-AR. Toda plataforma que lo implementa expone los mismos puntos de acceso, de modo que el intercambio funciona en ambos sentidos.",
+        "El flujo central es la búsqueda: una plataforma envía uno de sus casos, la otra lo compara con los suyos y devuelve solo los candidatos que vale la pena revisar. Con esos candidatos, quien preguntó descarga fotos, compara imágenes y decide si sigue el caso.",
+        "Los datos de contacto nunca viajan por este protocolo. Quien reconoce a una mascota sigue origin.url y se comunica en la plataforma de origen.",
+        "Esta versión es un borrador: puede cambiar antes de la versión 1.0.0."
+    ],
+    "conventions": [
+        {"term": "Transporte", "text": "Solo HTTPS. Cuerpos JSON en UTF-8 (application/json)."},
+        {"term": "Autenticación", "text": "Cada plataforma emite claves a las demás. La clave viaja en la cabecera Authorization: Bearer <clave> y habilita permisos concretos."},
+        {"term": "Documentos", "text": "Cada caso viaja como un documento MEIDAM-AR (mascota + un caso), sin la clave $schema. Cada documento declara su meidam_version."},
+        {"term": "Identidad", "text": "Un caso se identifica por el par origin.publisher + origin.id. En las rutas, {id} es origin.id codificado según RFC 3986."},
+        {"term": "Paginación", "text": "Por cursor opaco. La respuesta trae next_cursor; null indica el final. Un cursor puede vencer: ante 400 invalid-cursor se vuelve a empezar sin cursor."},
+        {"term": "Fechas y horas", "text": "Fechas AAAA-MM-DD. Momentos (at) en ISO 8601 con zona horaria, por ejemplo 2026-11-20T14:05:00-03:00."},
+        {"term": "Ventana", "text": "Se comparten casos actualizados en los últimos 180 días. Un caso cerrado (status distinto de A) se sigue compartiendo dentro de la ventana para que las copias se cierren."},
+        {"term": "Errores", "text": "RFC 9457 (application/problem+json). El campo type es un URN urn:meidam-ar:problem:<código>."},
+        {"term": "Límites", "text": "Cada plataforma fija los suyos y los informa en su descubrimiento. Al excederlos responde 429 con la cabecera Retry-After."},
+        {"term": "Versionado", "text": "La versión mayor del protocolo va en la ruta (/meidam/v1). Dentro de una versión mayor, los clientes ignoran los campos que no conocen."}
+    ],
+    "abilities": [
+        {"code": "cases:read", "label": "Leer casos, cambios y fotos"},
+        {"code": "search", "label": "Buscar casos parecidos"},
+        {"code": "matches:write", "label": "Proponer coincidencias"}
+    ],
+    "discovery": {
+        "path": "/.well-known/meidam.json",
+        "description": "Cada plataforma publica, sin autenticación, quién es y dónde atiende. El dominio que sirve el archivo es la identidad de la plataforma: publisher debe coincidir con él.",
+        "fields": [
+            {"name": "publisher", "type": "string", "required": true, "label": "Dominio de la plataforma"},
+            {"name": "name", "type": "string", "required": true, "label": "Nombre para mostrar"},
+            {"name": "base_url", "type": "string", "required": true, "label": "URL base del protocolo", "notes": "Termina en la versión mayor, por ejemplo https://misionmascota.org/meidam/v1."},
+            {"name": "protocol_versions", "type": "array", "required": true, "label": "Versiones del protocolo que atiende"},
+            {"name": "meidam_versions", "type": "array", "required": true, "label": "Versiones de MEIDAM-AR que produce y acepta"},
+            {"name": "keys_url", "type": "string", "required": true, "label": "Dónde pedir una clave"},
+            {"name": "terms_url", "type": "string", "required": true, "label": "Condiciones de uso de los datos"},
+            {"name": "contact_email", "type": "string", "required": true, "label": "Correo del equipo técnico"},
+            {"name": "limits", "type": "object", "label": "Límites por clave", "notes": "per_minute, per_day y searches_per_day."}
+        ],
+        "example": {
+            "publisher": "misionmascota.org",
+            "name": "Misión Mascota",
+            "base_url": "https://misionmascota.org/meidam/v1",
+            "protocol_versions": ["0.1.0"],
+            "meidam_versions": ["0.3.0"],
+            "keys_url": "https://misionmascota.org/desarrolladores",
+            "terms_url": "https://misionmascota.org/desarrolladores/intercambio",
+            "contact_email": "info@misionmascota.org",
+            "limits": {"per_minute": 60, "per_day": 10000, "searches_per_day": 500}
+        }
+    },
+    "endpoints": [
+        {
+            "key": "cases",
+            "method": "GET",
+            "path": "/cases",
+            "ability": "cases:read",
+            "summary": "Listar casos",
+            "description": "Casos compartidos dentro de la ventana, del más reciente al más antiguo. Pensado para una primera carga o para consultar casos puntuales por identificador.",
+            "parameters": [
+                {"name": "type", "in": "query", "type": "string", "label": "Tipo de caso", "values": ["lost", "found", "seen"]},
+                {"name": "species", "in": "query", "type": "string", "label": "Especie", "values": ["D", "C"]},
+                {"name": "state", "in": "query", "type": "string", "label": "Provincia", "notes": "Un valor de location.state."},
+                {"name": "lat", "in": "query", "type": "number", "label": "Latitud del centro", "notes": "Junto con lng y radius_km."},
+                {"name": "lng", "in": "query", "type": "number", "label": "Longitud del centro"},
+                {"name": "radius_km", "in": "query", "type": "number", "label": "Radio", "notes": "Hasta 50 km."},
+                {"name": "ids", "in": "query", "type": "string", "label": "Identificadores", "notes": "origin.id separados por comas, hasta 50. Excluye los demás filtros. Para seguir casos puntuales."},
+                {"name": "limit", "in": "query", "type": "integer", "label": "Tamaño de página", "notes": "Hasta 100. Por omisión, 50."},
+                {"name": "cursor", "in": "query", "type": "string", "label": "Cursor"}
+            ],
+            "response": {
+                "status": 200,
+                "schema": "CasePage",
+                "example": {
+                    "data": ["@example:lost_pet"],
+                    "next_cursor": "eyJpZCI6MTg0Mn0"
+                }
+            },
+            "errors": ["invalid-request", "invalid-cursor", "unauthenticated", "forbidden", "rate-limited"]
+        },
+        {
+            "key": "case",
+            "method": "GET",
+            "path": "/cases/{id}",
+            "ability": "cases:read",
+            "summary": "Leer un caso",
+            "description": "Un caso compartido. Si dejó de compartirse, responde 410: la copia debe borrarse.",
+            "parameters": [
+                {"name": "id", "in": "path", "type": "string", "required": true, "label": "origin.id del caso"}
+            ],
+            "response": {
+                "status": 200,
+                "schema": "Document",
+                "example": "@example:lost_pet"
+            },
+            "errors": ["unauthenticated", "forbidden", "not-found", "gone", "rate-limited"]
+        },
+        {
+            "key": "changes",
+            "method": "GET",
+            "path": "/changes",
+            "ability": "cases:read",
+            "summary": "Seguir los cambios",
+            "description": "Altas, modificaciones y bajas en orden, desde el comienzo de la ventana o desde el cursor indicado. Un cambio upsert trae el documento completo; un cambio delete solo trae el origen: la copia debe borrarse dentro de las 24 horas.",
+            "parameters": [
+                {"name": "limit", "in": "query", "type": "integer", "label": "Tamaño de página", "notes": "Hasta 500. Por omisión, 100."},
+                {"name": "cursor", "in": "query", "type": "string", "label": "Cursor", "notes": "Sin cursor, desde el comienzo de la ventana. Una página vacía con next_cursor indica que no hay novedades: se vuelve a consultar más tarde con el mismo cursor."}
+            ],
+            "response": {
+                "status": 200,
+                "schema": "ChangePage",
+                "example": {
+                    "changes": [
+                        {"event": "upsert", "at": "2026-11-20T09:12:00-03:00", "origin": "@origin:lost_pet", "document": "@example:lost_pet"},
+                        {"event": "delete", "at": "2026-11-20T10:40:00-03:00", "origin": {"publisher": "misionmascota.org", "id": "MMN 1790", "url": "https://misionmascota.org/mascota/ficha/1790"}}
+                    ],
+                    "next_cursor": "eyJzZXEiOjQ0MTJ9"
+                }
+            },
+            "errors": ["invalid-cursor", "unauthenticated", "forbidden", "rate-limited"]
+        },
+        {
+            "key": "media",
+            "method": "GET",
+            "path": "/cases/{id}/media",
+            "ability": "cases:read",
+            "summary": "Fotos de un caso",
+            "description": "Las fotos públicas del animal, en tamaño completo, para comparar imágenes. Se piden solo para los candidatos que vale la pena revisar.",
+            "parameters": [
+                {"name": "id", "in": "path", "type": "string", "required": true, "label": "origin.id del caso"}
+            ],
+            "response": {
+                "status": 200,
+                "schema": "MediaList",
+                "example": {
+                    "photos": "@photos:lost_pet"
+                }
+            },
+            "errors": ["unauthenticated", "forbidden", "not-found", "gone", "rate-limited"]
+        },
+        {
+            "key": "search",
+            "method": "POST",
+            "path": "/search",
+            "ability": "search",
+            "summary": "Buscar casos parecidos",
+            "description": "Se envía un caso propio; quien responde lo compara con sus casos de tipo opuesto (una pérdida contra hallazgos y avistamientos, y viceversa) y devuelve hasta 20 candidatos que superan su propio umbral, del más parecido al menos parecido. Los documentos de la respuesta no traen fotos. Quien responde puede, además, revisar el caso recibido por su cuenta y seguirlo si lo considera prometedor.",
+            "request": {
+                "schema": "Document",
+                "notes": "Un documento con pet y un caso, que incluye origin. Requiere al menos pet.species, pet.size y pet.coat_color_1.",
+                "example": {
+                    "meidam_version": "0.3.0",
+                    "pet": {
+                        "species": "D",
+                        "gender": "M",
+                        "size": 3,
+                        "coat_length": 1,
+                        "coat_pattern": "B",
+                        "coat_color_1": "#654321",
+                        "coat_color_2": "#FFFFFF",
+                        "collar": "Y",
+                        "collar_color": "#FF0000",
+                        "idtag": "N",
+                        "description": "Macho mediano, marrón con el pecho blanco. Collar rojo sin chapita."
+                    },
+                    "found_pet": {
+                        "status": "A",
+                        "found_at": "2026-11-17",
+                        "reported_at": "2026-11-17",
+                        "source": "INTERNAL",
+                        "origin": {"publisher": "otraplataforma.org", "id": "F-5521", "url": "https://otraplataforma.org/casos/F-5521"},
+                        "location": {
+                            "country": "AR",
+                            "state": "Buenos Aires",
+                            "city": "Lanús",
+                            "zone": "Monte Chingolo",
+                            "street": "Camino General Belgrano y Río de Janeiro",
+                            "lat": -34.733,
+                            "lng": -58.352
+                        },
+                        "storytelling": "Estaba en la parada del colectivo, asustado pero sano."
+                    }
+                }
+            },
+            "response": {
+                "status": 200,
+                "schema": "SearchResult",
+                "example": {
+                    "candidates": [
+                        {"score": 87, "breakdown": {"physical": 91, "distance_km": 4.2, "days_apart": 2}, "document": "@example-without-photos:lost_pet"}
+                    ]
+                }
+            },
+            "errors": ["invalid-document", "insufficient-pet", "unauthenticated", "forbidden", "rate-limited"]
+        },
+        {
+            "key": "matches",
+            "method": "POST",
+            "path": "/matches",
+            "ability": "matches:write",
+            "summary": "Proponer una coincidencia",
+            "description": "Avisa que un caso de quien responde parece el mismo animal que un caso de quien envía. Se envía solo después de que una persona del equipo de quien envía la revisó. Quien recibe la procesa con su propio circuito de moderación.",
+            "request": {
+                "schema": "MatchProposal",
+                "example": {
+                    "case": {"publisher": "misionmascota.org", "id": "MMN 1842", "url": "https://misionmascota.org/mascota/ficha/1842"},
+                    "candidate": {"publisher": "otraplataforma.org", "id": "F-5521", "url": "https://otraplataforma.org/casos/F-5521"},
+                    "score": 87,
+                    "note": "Misma mancha blanca en el pecho y collar rojo."
+                }
+            },
+            "response": {
+                "status": 202,
+                "schema": "MatchReceipt",
+                "example": {"id": "MMS 412", "status": "received"}
+            },
+            "errors": ["invalid-request", "unauthenticated", "forbidden", "not-found", "rate-limited"]
+        }
+    ],
+    "schemas": {
+        "Document": {
+            "description": "Un documento MEIDAM-AR sin la clave $schema.",
+            "$ref": "@data"
+        },
+        "CasePage": {
+            "type": "object",
+            "required": ["data", "next_cursor"],
+            "properties": {
+                "data": {"type": "array", "items": {"$ref": "#/components/schemas/Document"}},
+                "next_cursor": {"type": ["string", "null"]}
+            }
+        },
+        "Change": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "required": ["event", "at", "origin", "document"],
+                    "properties": {
+                        "event": {"const": "upsert"},
+                        "at": {"type": "string", "format": "date-time"},
+                        "origin": {"$ref": "@data#/$defs/origin"},
+                        "document": {"$ref": "#/components/schemas/Document"}
+                    }
+                },
+                {
+                    "type": "object",
+                    "required": ["event", "at", "origin"],
+                    "properties": {
+                        "event": {"const": "delete"},
+                        "at": {"type": "string", "format": "date-time"},
+                        "origin": {"$ref": "@data#/$defs/origin"}
+                    }
+                }
+            ]
+        },
+        "ChangePage": {
+            "type": "object",
+            "required": ["changes", "next_cursor"],
+            "properties": {
+                "changes": {"type": "array", "items": {"$ref": "#/components/schemas/Change"}},
+                "next_cursor": {"type": ["string", "null"]}
+            }
+        },
+        "MediaList": {
+            "type": "object",
+            "required": ["photos"],
+            "properties": {
+                "photos": {"type": "array", "maxItems": 10, "items": {"$ref": "@data#/$defs/photo"}}
+            }
+        },
+        "SearchResult": {
+            "type": "object",
+            "required": ["candidates"],
+            "properties": {
+                "candidates": {"type": "array", "maxItems": 20, "items": {"$ref": "#/components/schemas/Candidate"}}
+            }
+        },
+        "Candidate": {
+            "type": "object",
+            "required": ["score", "document"],
+            "properties": {
+                "score": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Parecido según quien responde. Informativo: cada plataforma usa su propia escala de criterios."},
+                "breakdown": {"$ref": "#/components/schemas/Breakdown"},
+                "document": {"$ref": "#/components/schemas/Document"}
+            }
+        },
+        "Breakdown": {
+            "type": "object",
+            "description": "Opcional. Cómo se llegó al puntaje.",
+            "properties": {
+                "physical": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Parecido de los rasgos físicos."},
+                "distance_km": {"type": "number", "minimum": 0, "description": "Distancia entre los lugares de ambos casos."},
+                "days_apart": {"type": "integer", "minimum": 0, "description": "Días entre las fechas de ambos casos."}
+            }
+        },
+        "MatchProposal": {
+            "type": "object",
+            "required": ["case", "candidate"],
+            "properties": {
+                "case": {"$ref": "@data#/$defs/origin", "description": "El caso de quien recibe."},
+                "candidate": {"$ref": "@data#/$defs/origin", "description": "El caso de quien envía."},
+                "score": {"type": "integer", "minimum": 0, "maximum": 100},
+                "note": {"type": "string", "maxLength": 1000, "description": "Qué vio la persona que revisó. Sin datos de contacto."}
+            }
+        },
+        "MatchReceipt": {
+            "type": "object",
+            "required": ["id", "status"],
+            "properties": {
+                "id": {"type": "string", "description": "Identificador de la propuesta en quien recibe."},
+                "status": {"const": "received"}
+            }
+        },
+        "Discovery": {
+            "type": "object",
+            "required": ["publisher", "name", "base_url", "protocol_versions", "meidam_versions", "keys_url", "terms_url", "contact_email"],
+            "properties": {
+                "publisher": {"type": "string", "format": "hostname"},
+                "name": {"type": "string"},
+                "base_url": {"type": "string", "format": "uri"},
+                "protocol_versions": {"type": "array", "items": {"type": "string"}},
+                "meidam_versions": {"type": "array", "items": {"type": "string"}},
+                "keys_url": {"type": "string", "format": "uri"},
+                "terms_url": {"type": "string", "format": "uri"},
+                "contact_email": {"type": "string", "format": "email"},
+                "limits": {
+                    "type": "object",
+                    "properties": {
+                        "per_minute": {"type": "integer", "minimum": 1},
+                        "per_day": {"type": "integer", "minimum": 1},
+                        "searches_per_day": {"type": "integer", "minimum": 1}
+                    }
+                }
+            }
+        },
+        "Problem": {
+            "type": "object",
+            "required": ["type", "title", "status"],
+            "properties": {
+                "type": {"type": "string", "format": "uri"},
+                "title": {"type": "string"},
+                "status": {"type": "integer"},
+                "detail": {"type": "string"},
+                "errors": {"type": "object", "description": "Solo en invalid-document: mensajes por campo, con la ruta en notación de puntos.", "additionalProperties": {"type": "array", "items": {"type": "string"}}}
+            }
+        }
+    },
+    "errors": [
+        {"code": "invalid-request", "status": 400, "title": "Solicitud inválida", "text": "Un parámetro falta, sobra o tiene un valor no válido."},
+        {"code": "invalid-cursor", "status": 400, "title": "Cursor inválido o vencido", "text": "Volver a empezar sin cursor."},
+        {"code": "unauthenticated", "status": 401, "title": "Sin autenticar", "text": "Falta la clave o no es válida."},
+        {"code": "forbidden", "status": 403, "title": "Sin permiso", "text": "La clave no tiene el permiso necesario, o está pausada o revocada."},
+        {"code": "not-found", "status": 404, "title": "No encontrado", "text": "El caso no existe o nunca se compartió."},
+        {"code": "gone", "status": 410, "title": "Ya no se comparte", "text": "El caso se compartió y dejó de compartirse. La copia debe borrarse."},
+        {"code": "invalid-document", "status": 422, "title": "Documento inválido", "text": "El documento no cumple MEIDAM-AR o le falta origin. El detalle va en errors."},
+        {"code": "insufficient-pet", "status": 422, "title": "Mascota insuficiente para buscar", "text": "Una búsqueda requiere al menos pet.species, pet.size y pet.coat_color_1."},
+        {"code": "rate-limited", "status": 429, "title": "Límite excedido", "text": "Reintentar después de los segundos indicados en Retry-After."}
+    ],
+    "problem_example": {
+        "type": "urn:meidam-ar:problem:insufficient-pet",
+        "title": "Mascota insuficiente para buscar",
+        "status": 422,
+        "detail": "Falta pet.size."
+    },
+    "obligations": [
+        "Implementar todos los puntos de acceso de esta versión y publicar el archivo de descubrimiento.",
+        "No enviar nunca datos de contacto: ni en campos, ni en textos libres, ni en fotos.",
+        "Compartir solo fotos del animal que sean públicas en la plataforma de origen. Nunca afiches ni fotos con personas.",
+        "Redondear las coordenadas a tres decimales antes de compartirlas.",
+        "No compartir casos cuyos responsables se opusieron, ni casos importados de otras fuentes sin derecho a redistribuirlos.",
+        "Borrar una copia dentro de las 24 horas de recibir un cambio delete o una respuesta 410, y descartar las copias no actualizadas en 180 días.",
+        "Usar los datos solo para reunir mascotas con sus familias. No revenderlos ni cederlos.",
+        "Mostrar el origen de cada caso ajeno, con un enlace a origin.url.",
+        "Rechazar búsquedas sin origin y devolver como máximo 20 candidatos por búsqueda.",
+        "Proponer coincidencias solo después de una revisión humana."
+    ],
+    "changelog": [
+        {"version": "0.1.0", "date": "2026-11-20", "text": "Borrador inicial: descubrimiento, casos, cambios, fotos, búsqueda y coincidencias."}
+    ]
+}
