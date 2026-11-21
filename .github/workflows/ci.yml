@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Versiones, dist e inmutabilidad
+        run: bash scripts/check.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Los JSON Schema compilan (draft 2020-12)
+        run: |
+          npm install --no-save ajv-cli@5.0.0 ajv-formats@3.0.1
+          for schema in dist/standard/*/pet.schema.json; do
+            npx ajv compile --spec=draft2020 --strict=false -c ajv-formats -s "$schema"
+          done
+
+      - name: Los OpenAPI son válidos
+        run: |
+          for spec in dist/exchange/*/openapi.json; do
+            npx --yes @redocly/cli@1.34.5 lint --extends=minimal "$spec"
+          done

@@ -1,0 +1,1425 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://misionmascota.org/desarrolladores/estandar/0.3.0/pet.schema.json",
+    "title": "MEIDAM-AR 0.3.0",
+    "description": "Modelo Estándar de Intercambio de Datos Abiertos de Mascotas de Argentina. Publicado por Misión Mascota, 2026-11-20, CC BY 4.0.\nMEIDAM-AR define un lenguaje formal y uniforme para describir mascotas y sus casos (pérdidas, hallazgos y avistamientos), de modo que cualquier sistema pueda producir, intercambiar y procesar estos datos sin ambigüedad.\nLos nombres de campos y los códigos de valores están en inglés y coinciden con los que Misión Mascota utiliza internamente. Cada valor lleva su etiqueta en español, que es la que debe mostrarse a las personas usuarias.\nEsta versión es un borrador: puede cambiar antes de la versión 1.0.0.\nConvenciones:\n- Códigos: Los valores enumerados se intercambian siempre por su código, nunca por su etiqueta. Las etiquetas en español son de referencia para la interfaz de usuario.\n- null / ausente: No reportado: nadie informó el dato.\n- U: En los rasgos de la mascota (sexo y campos Sí/No): observado, no determinable. Alguien miró y no pudo establecerlo. En el estado de un caso, U significa No contactable.\n- Fechas: ISO 8601, formato AAAA-MM-DD.\n- Países: ISO 3166-1 alfa-2, dos letras en mayúsculas (AR).\n- Documento: Un documento lleva una mascota (pet) y, opcionalmente, uno solo de sus casos: lost_pet, found_pet o seen_pet. La clave misma indica el tipo de caso.\n- Unidades: Peso en kilogramos (kg), altura en centímetros (cm).\n- Colores: Hexadecimal #RRGGBB en mayúsculas, restringido a la paleta cerrada de cada campo.\n- Obsoleto: Un campo obsoleto se sigue aceptando, pero los productores deben preferir su reemplazo. Se retira solo en una versión mayor.\n- Origen: Cada caso lleva origin: quién lo publicó (publisher, su dominio), con qué identificador y en qué dirección. El par publisher + id identifica al caso entre plataformas.\n- Contacto: Los datos de contacto nunca forman parte del estándar. El único camino hacia la familia o hacia quien tiene a la mascota es origin.url.\n- Fotos: Solo fotos del animal, públicas en su plataforma de origen. Nunca afiches (suelen tener teléfonos o direcciones) ni fotos con personas.\n- Versionado: SemVer. Una versión menor agrega campos o valores; una versión mayor rompe la compatibilidad.",
+    "type": "object",
+    "required": [
+        "meidam_version"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "format": "uri"
+        },
+        "meidam_version": {
+            "const": "0.3.0"
+        },
+        "pet": {
+            "$ref": "#/$defs/pet"
+        },
+        "lost_pet": {
+            "$ref": "#/$defs/lost_pet"
+        },
+        "found_pet": {
+            "$ref": "#/$defs/found_pet"
+        },
+        "seen_pet": {
+            "$ref": "#/$defs/seen_pet"
+        }
+    },
+    "additionalProperties": false,
+    "not": {
+        "anyOf": [
+            {
+                "required": [
+                    "lost_pet",
+                    "seen_pet"
+                ]
+            },
+            {
+                "required": [
+                    "found_pet",
+                    "lost_pet"
+                ]
+            },
+            {
+                "required": [
+                    "found_pet",
+                    "seen_pet"
+                ]
+            }
+        ]
+    },
+    "$defs": {
+        "palette_coat": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#000000",
+                    "title": "Negro"
+                },
+                {
+                    "const": "#FFFFFF",
+                    "title": "Blanco"
+                },
+                {
+                    "const": "#FFFDD0",
+                    "title": "Crema"
+                },
+                {
+                    "const": "#E5AA70",
+                    "title": "Arena / Beige"
+                },
+                {
+                    "const": "#FFD700",
+                    "title": "Marrón Dorado"
+                },
+                {
+                    "const": "#B5651D",
+                    "title": "Marrón Madera"
+                },
+                {
+                    "const": "#654321",
+                    "title": "Marrón Chocolate"
+                },
+                {
+                    "const": "#A52A2A",
+                    "title": "Marrón Rojizo"
+                },
+                {
+                    "const": "#808080",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#C0C0C0",
+                    "title": "Plata"
+                },
+                {
+                    "const": "#8099B2",
+                    "title": "Azul Grisáceo"
+                }
+            ]
+        },
+        "palette_eyes": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#5A3C28",
+                    "title": "Marrón Oscuro"
+                },
+                {
+                    "const": "#C58E55",
+                    "title": "Marrón Claro / Ámbar"
+                },
+                {
+                    "const": "#997C57",
+                    "title": "Avellana"
+                },
+                {
+                    "const": "#81878B",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#6B8E23",
+                    "title": "Verde Oliva"
+                },
+                {
+                    "const": "#6495ED",
+                    "title": "Azul Cielo"
+                }
+            ]
+        },
+        "palette_collar": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#000000",
+                    "title": "Negro"
+                },
+                {
+                    "const": "#FFFFFF",
+                    "title": "Blanco"
+                },
+                {
+                    "const": "#FF0000",
+                    "title": "Rojo"
+                },
+                {
+                    "const": "#00FF00",
+                    "title": "Verde"
+                },
+                {
+                    "const": "#0000FF",
+                    "title": "Azul"
+                },
+                {
+                    "const": "#FFFF00",
+                    "title": "Amarillo"
+                },
+                {
+                    "const": "#FFA500",
+                    "title": "Naranja"
+                },
+                {
+                    "const": "#800080",
+                    "title": "Púrpura"
+                },
+                {
+                    "const": "#00FFFF",
+                    "title": "Cian"
+                },
+                {
+                    "const": "#FFC0CB",
+                    "title": "Rosa"
+                },
+                {
+                    "const": "#808080",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#800000",
+                    "title": "Granate"
+                },
+                {
+                    "const": "#008000",
+                    "title": "Verde Oscuro"
+                },
+                {
+                    "const": "#000080",
+                    "title": "Azul Marino"
+                },
+                {
+                    "const": "#FFD700",
+                    "title": "Dorado"
+                },
+                {
+                    "const": "#A52A2A",
+                    "title": "Marrón"
+                }
+            ]
+        },
+        "pet": {
+            "title": "Mascota",
+            "description": "Las características de un animal, independientes de cualquier caso. Es la fuente autoritativa de sus rasgos.",
+            "type": "object",
+            "required": [
+                "species"
+            ],
+            "properties": {
+                "species": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "D",
+                            "title": "Perro"
+                        },
+                        {
+                            "const": "C",
+                            "title": "Gato"
+                        }
+                    ],
+                    "title": "Especie"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Nombre"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "name_response": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "Responde a su nombre"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "gender": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "M",
+                                    "title": "Macho"
+                                },
+                                {
+                                    "const": "F",
+                                    "title": "Hembra"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Sexo"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "breed": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Raza",
+                            "description": "Texto libre. Un catálogo de razas está previsto."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_pure_bred": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "De raza pura"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "date_of_birth": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha de nacimiento"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_exact_dob": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "Fecha de nacimiento exacta",
+                            "description": "false indica que date_of_birth es aproximada."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_neutered": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Castrado/a"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "size": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 1,
+                                    "title": "Mini / Toy"
+                                },
+                                {
+                                    "const": 2,
+                                    "title": "Pequeño"
+                                },
+                                {
+                                    "const": 3,
+                                    "title": "Mediano"
+                                },
+                                {
+                                    "const": 4,
+                                    "title": "Grande"
+                                },
+                                {
+                                    "const": 5,
+                                    "title": "Gigante"
+                                }
+                            ],
+                            "title": "Tamaño"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "weight_kg": {
+                    "anyOf": [
+                        {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 999.99,
+                            "title": "Peso",
+                            "description": "Unidad: kg. Hasta dos decimales."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "height_cm": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "title": "Altura a la cruz",
+                            "description": "Unidad: cm."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_length": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 0,
+                                    "title": "Sin pelo"
+                                },
+                                {
+                                    "const": 1,
+                                    "title": "Pelo corto"
+                                },
+                                {
+                                    "const": 2,
+                                    "title": "Pelo medio"
+                                },
+                                {
+                                    "const": 3,
+                                    "title": "Pelo largo"
+                                }
+                            ],
+                            "title": "Largo del pelaje"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_pattern": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "S",
+                                    "title": "Sólido (un solo color)"
+                                },
+                                {
+                                    "const": "B",
+                                    "title": "Bicolor"
+                                },
+                                {
+                                    "const": "T",
+                                    "title": "Tricolor"
+                                },
+                                {
+                                    "const": "A",
+                                    "title": "Atigrado / brindle"
+                                },
+                                {
+                                    "const": "M",
+                                    "title": "Manchado"
+                                },
+                                {
+                                    "const": "P",
+                                    "title": "Moteado / ruano"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Carey"
+                                },
+                                {
+                                    "const": "I",
+                                    "title": "Siamés (puntos)"
+                                }
+                            ],
+                            "title": "Patrón del pelaje"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_1": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje principal"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_2": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje secundario"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_3": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje terciario"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "eyes_color": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_eyes",
+                            "title": "Color de ojos"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "eyes_color_2": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_eyes",
+                            "title": "Color del segundo ojo",
+                            "description": "Solo ante heterocromía (ojos de distinto color)."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_type": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "L",
+                                    "title": "Larga"
+                                },
+                                {
+                                    "const": "M",
+                                    "title": "Media"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Corta"
+                                },
+                                {
+                                    "const": "E",
+                                    "title": "Enroscada"
+                                },
+                                {
+                                    "const": "X",
+                                    "title": "Cortada (amputada)"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Muñón"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "Sin cola (de nacimiento)"
+                                }
+                            ],
+                            "title": "Tipo de cola"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_length": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 0,
+                                    "title": "Sin cola (cortada)"
+                                },
+                                {
+                                    "const": 1,
+                                    "title": "Con cola (natural)"
+                                }
+                            ],
+                            "title": "Cola",
+                            "description": "Obsoleto: usar tail_type.",
+                            "deprecated": true
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_notes": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Detalle de la cola"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "ear_type": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "E",
+                                    "title": "Erguidas / paradas"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Caídas"
+                                },
+                                {
+                                    "const": "S",
+                                    "title": "Semierguidas (quebradas)"
+                                },
+                                {
+                                    "const": "X",
+                                    "title": "Cortadas"
+                                },
+                                {
+                                    "const": "P",
+                                    "title": "Muy peludas / con flecos"
+                                }
+                            ],
+                            "title": "Tipo de orejas"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar_color": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_collar",
+                            "title": "Color del collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar_description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Descripción del collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "idtag": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Chapita identificatoria"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "idtag_description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Descripción de la chapita"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "title": "Descripción",
+                            "description": "Texto libre: señas particulares, comportamiento, contexto."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "photos": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/photo"
+                            },
+                            "maxItems": 10,
+                            "title": "Fotos",
+                            "description": "La primera es la principal."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        "lost_pet": {
+            "title": "Mascota perdida",
+            "description": "Una familia busca a su mascota. Se intercambia junto a la mascota que describe.",
+            "type": "object",
+            "required": [
+                "status",
+                "lost_at",
+                "location",
+                "origin"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "A",
+                            "title": "Activo"
+                        },
+                        {
+                            "const": "T",
+                            "title": "Adoptado"
+                        },
+                        {
+                            "const": "D",
+                            "title": "Fallecido"
+                        },
+                        {
+                            "const": "R",
+                            "title": "Reunido"
+                        },
+                        {
+                            "const": "E",
+                            "title": "Expirado"
+                        },
+                        {
+                            "const": "I",
+                            "title": "Desistido"
+                        },
+                        {
+                            "const": "U",
+                            "title": "No contactable"
+                        }
+                    ],
+                    "title": "Estado"
+                },
+                "lost_at": {
+                    "type": "string",
+                    "format": "date",
+                    "title": "Fecha de la pérdida"
+                },
+                "reported_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reporte"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "reunited_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reencuentro",
+                            "description": "Solo con status R."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "INTERNAL",
+                                    "title": "Interno"
+                                },
+                                {
+                                    "const": "INSTAGRAM",
+                                    "title": "Instagram"
+                                }
+                            ],
+                            "title": "Origen",
+                            "description": "Dónde se publicó el caso originalmente."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "location": {
+                    "$ref": "#/$defs/location",
+                    "title": "Lugar de la pérdida"
+                },
+                "origin": {
+                    "$ref": "#/$defs/origin",
+                    "title": "Origen del caso"
+                },
+                "storytelling": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "title": "Relato",
+                            "description": "Texto libre: qué pasó y cómo."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "reward_optin": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "Ofrece recompensa",
+                            "description": "Solo indica que hay recompensa. El monto es privado y no se intercambia."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        "found_pet": {
+            "title": "Mascota encontrada",
+            "description": "Alguien tiene a una mascota que encontró, en tránsito, y busca a su familia. Se intercambia junto a la mascota que describe.",
+            "type": "object",
+            "required": [
+                "status",
+                "found_at",
+                "location",
+                "origin"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "A",
+                            "title": "Activo"
+                        },
+                        {
+                            "const": "T",
+                            "title": "Adoptado"
+                        },
+                        {
+                            "const": "D",
+                            "title": "Fallecido"
+                        },
+                        {
+                            "const": "R",
+                            "title": "Reunido"
+                        },
+                        {
+                            "const": "E",
+                            "title": "Expirado"
+                        },
+                        {
+                            "const": "I",
+                            "title": "Desistido"
+                        },
+                        {
+                            "const": "U",
+                            "title": "No contactable"
+                        }
+                    ],
+                    "title": "Estado"
+                },
+                "found_at": {
+                    "type": "string",
+                    "format": "date",
+                    "title": "Fecha del hallazgo"
+                },
+                "reported_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reporte"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "reunited_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reencuentro",
+                            "description": "Solo con status R."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "INTERNAL",
+                                    "title": "Interno"
+                                },
+                                {
+                                    "const": "INSTAGRAM",
+                                    "title": "Instagram"
+                                }
+                            ],
+                            "title": "Origen",
+                            "description": "Dónde se publicó el caso originalmente."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "location": {
+                    "$ref": "#/$defs/location",
+                    "title": "Lugar del hallazgo",
+                    "description": "Dónde se encontró a la mascota, no dónde está en tránsito."
+                },
+                "origin": {
+                    "$ref": "#/$defs/origin",
+                    "title": "Origen del caso"
+                },
+                "storytelling": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "title": "Relato",
+                            "description": "Texto libre: cómo y en qué estado se la encontró."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "adoption_flagged_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "En adopción desde",
+                            "description": "Quien la tiene la ofrece en adopción. El caso sigue activo: la familia todavía puede aparecer."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "transit_flagged_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Busca nuevo tránsito desde",
+                            "description": "Quien la tiene ya no puede alojarla."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "transit_reason": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "title": "Motivo del pedido de tránsito"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        "seen_pet": {
+            "title": "Mascota avistada",
+            "description": "Alguien vio a una mascota que parecía perdida, sin retenerla. Se intercambia junto a la mascota que describe.",
+            "type": "object",
+            "required": [
+                "status",
+                "seen_at",
+                "location",
+                "origin"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "A",
+                            "title": "Activo"
+                        },
+                        {
+                            "const": "T",
+                            "title": "Adoptado"
+                        },
+                        {
+                            "const": "D",
+                            "title": "Fallecido"
+                        },
+                        {
+                            "const": "R",
+                            "title": "Reunido"
+                        },
+                        {
+                            "const": "E",
+                            "title": "Expirado"
+                        },
+                        {
+                            "const": "I",
+                            "title": "Desistido"
+                        },
+                        {
+                            "const": "U",
+                            "title": "No contactable"
+                        }
+                    ],
+                    "title": "Estado"
+                },
+                "seen_at": {
+                    "type": "string",
+                    "format": "date",
+                    "title": "Fecha del avistamiento"
+                },
+                "reported_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reporte"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "reunited_at": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha del reencuentro",
+                            "description": "Solo con status R."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "INTERNAL",
+                                    "title": "Interno"
+                                },
+                                {
+                                    "const": "INSTAGRAM",
+                                    "title": "Instagram"
+                                }
+                            ],
+                            "title": "Origen",
+                            "description": "Dónde se publicó el caso originalmente."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "location": {
+                    "$ref": "#/$defs/location",
+                    "title": "Lugar del avistamiento"
+                },
+                "origin": {
+                    "$ref": "#/$defs/origin",
+                    "title": "Origen del caso"
+                }
+            },
+            "additionalProperties": false
+        },
+        "location": {
+            "title": "Ubicación",
+            "description": "Dónde ocurrió un caso. No es una clave del documento: se usa dentro de lost_pet, found_pet y seen_pet. La altura exacta de la calle no forma parte del estándar, para no exponer domicilios.",
+            "type": "object",
+            "required": [
+                "state"
+            ],
+            "properties": {
+                "country": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$",
+                            "title": "País",
+                            "description": "Código ISO 3166-1 alfa-2 en mayúsculas, por ejemplo AR."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "state": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "Ciudad Autónoma de Buenos Aires",
+                            "title": "Ciudad Autónoma de Buenos Aires"
+                        },
+                        {
+                            "const": "Buenos Aires",
+                            "title": "Buenos Aires"
+                        },
+                        {
+                            "const": "Catamarca",
+                            "title": "Catamarca"
+                        },
+                        {
+                            "const": "Chaco",
+                            "title": "Chaco"
+                        },
+                        {
+                            "const": "Chubut",
+                            "title": "Chubut"
+                        },
+                        {
+                            "const": "Córdoba",
+                            "title": "Córdoba"
+                        },
+                        {
+                            "const": "Corrientes",
+                            "title": "Corrientes"
+                        },
+                        {
+                            "const": "Entre Ríos",
+                            "title": "Entre Ríos"
+                        },
+                        {
+                            "const": "Formosa",
+                            "title": "Formosa"
+                        },
+                        {
+                            "const": "Jujuy",
+                            "title": "Jujuy"
+                        },
+                        {
+                            "const": "La Pampa",
+                            "title": "La Pampa"
+                        },
+                        {
+                            "const": "La Rioja",
+                            "title": "La Rioja"
+                        },
+                        {
+                            "const": "Mendoza",
+                            "title": "Mendoza"
+                        },
+                        {
+                            "const": "Misiones",
+                            "title": "Misiones"
+                        },
+                        {
+                            "const": "Neuquén",
+                            "title": "Neuquén"
+                        },
+                        {
+                            "const": "Río Negro",
+                            "title": "Río Negro"
+                        },
+                        {
+                            "const": "Salta",
+                            "title": "Salta"
+                        },
+                        {
+                            "const": "San Juan",
+                            "title": "San Juan"
+                        },
+                        {
+                            "const": "San Luis",
+                            "title": "San Luis"
+                        },
+                        {
+                            "const": "Santa Cruz",
+                            "title": "Santa Cruz"
+                        },
+                        {
+                            "const": "Santa Fe",
+                            "title": "Santa Fe"
+                        },
+                        {
+                            "const": "Santiago del Estero",
+                            "title": "Santiago del Estero"
+                        },
+                        {
+                            "const": "Tierra del Fuego",
+                            "title": "Tierra del Fuego"
+                        },
+                        {
+                            "const": "Tucumán",
+                            "title": "Tucumán"
+                        }
+                    ],
+                    "title": "Provincia"
+                },
+                "city": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 50,
+                            "title": "Ciudad o partido"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "zone": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 80,
+                            "title": "Barrio o localidad"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "postal_code": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Código postal",
+                            "description": "Cuatro dígitos (1826) o una letra y cuatro dígitos (B1826)."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "street": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Calle o intersección",
+                            "description": "Sin altura."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "lat": {
+                    "anyOf": [
+                        {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90,
+                            "title": "Latitud",
+                            "description": "WGS 84, grados decimales. Hasta tres decimales (unos 110 m) al intercambiar, para no señalar un domicilio."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "lng": {
+                    "anyOf": [
+                        {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180,
+                            "title": "Longitud",
+                            "description": "WGS 84, grados decimales. Hasta tres decimales (unos 110 m) al intercambiar, para no señalar un domicilio."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        "origin": {
+            "title": "Origen",
+            "description": "Quién publicó el caso y dónde verlo. Es la única vía de contacto: quien reconozca a la mascota sigue url y se comunica en la plataforma de origen.",
+            "type": "object",
+            "required": [
+                "publisher",
+                "id",
+                "url"
+            ],
+            "properties": {
+                "publisher": {
+                    "type": "string",
+                    "format": "hostname",
+                    "title": "Plataforma",
+                    "description": "Dominio de la plataforma que publicó el caso, por ejemplo misionmascota.org."
+                },
+                "id": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^[^,]+$",
+                    "title": "Identificador",
+                    "description": "Identificador del caso en esa plataforma. Estable: no cambia si el caso se edita. Sin comas."
+                },
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "title": "Dirección del caso",
+                    "description": "Página pública del caso en la plataforma de origen."
+                }
+            },
+            "additionalProperties": false
+        },
+        "photo": {
+            "title": "Foto",
+            "description": "Una foto del animal, servida por su plataforma de origen.",
+            "type": "object",
+            "required": [
+                "url"
+            ],
+            "properties": {
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "title": "Imagen",
+                    "description": "Tamaño completo, apta para comparar imágenes."
+                },
+                "thumbnail_url": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "title": "Miniatura"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        }
+    }
+}

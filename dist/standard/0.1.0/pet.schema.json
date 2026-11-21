@@ -1,0 +1,715 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://misionmascota.org/desarrolladores/estandar/0.1.0/pet.schema.json",
+    "title": "MEIDAM-AR 0.1.0",
+    "description": "Modelo Estándar de Intercambio de Datos Abiertos de Mascotas de Argentina. Publicado por Misión Mascota, 2026-11-19, CC BY 4.0.\nMEIDAM-AR define un lenguaje formal y uniforme para describir mascotas y, en próximas versiones, sus casos (pérdidas, hallazgos y avistamientos), de modo que cualquier sistema pueda producir, intercambiar y procesar estos datos sin ambigüedad.\nLos nombres de campos y los códigos de valores están en inglés y coinciden con los que Misión Mascota utiliza internamente. Cada valor lleva su etiqueta en español, que es la que debe mostrarse a las personas usuarias.\nEsta versión es un borrador: puede cambiar antes de la versión 1.0.0.\nConvenciones:\n- Códigos: Los valores enumerados se intercambian siempre por su código, nunca por su etiqueta. Las etiquetas en español son de referencia para la interfaz de usuario.\n- null / ausente: No reportado: nadie informó el dato.\n- U: Observado, no determinable: alguien miró y no pudo establecerlo.\n- Fechas: ISO 8601, formato AAAA-MM-DD.\n- Unidades: Peso en kilogramos (kg), altura en centímetros (cm).\n- Colores: Hexadecimal #RRGGBB en mayúsculas, restringido a la paleta cerrada de cada campo.\n- Obsoleto: Un campo obsoleto se sigue aceptando, pero los productores deben preferir su reemplazo. Se retira solo en una versión mayor.\n- Versionado: SemVer. Una versión menor agrega campos o valores; una versión mayor rompe la compatibilidad.",
+    "type": "object",
+    "required": [
+        "meidam_version"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "format": "uri"
+        },
+        "meidam_version": {
+            "const": "0.1.0"
+        },
+        "pet": {
+            "$ref": "#/$defs/pet"
+        }
+    },
+    "additionalProperties": false,
+    "$defs": {
+        "palette_coat": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#000000",
+                    "title": "Negro"
+                },
+                {
+                    "const": "#FFFFFF",
+                    "title": "Blanco"
+                },
+                {
+                    "const": "#FFFDD0",
+                    "title": "Crema"
+                },
+                {
+                    "const": "#E5AA70",
+                    "title": "Arena / Beige"
+                },
+                {
+                    "const": "#FFD700",
+                    "title": "Marrón Dorado"
+                },
+                {
+                    "const": "#B5651D",
+                    "title": "Marrón Madera"
+                },
+                {
+                    "const": "#654321",
+                    "title": "Marrón Chocolate"
+                },
+                {
+                    "const": "#A52A2A",
+                    "title": "Marrón Rojizo"
+                },
+                {
+                    "const": "#808080",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#C0C0C0",
+                    "title": "Plata"
+                },
+                {
+                    "const": "#8099B2",
+                    "title": "Azul Grisáceo"
+                }
+            ]
+        },
+        "palette_eyes": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#5A3C28",
+                    "title": "Marrón Oscuro"
+                },
+                {
+                    "const": "#C58E55",
+                    "title": "Marrón Claro / Ámbar"
+                },
+                {
+                    "const": "#997C57",
+                    "title": "Avellana"
+                },
+                {
+                    "const": "#81878B",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#6B8E23",
+                    "title": "Verde Oliva"
+                },
+                {
+                    "const": "#6495ED",
+                    "title": "Azul Cielo"
+                }
+            ]
+        },
+        "palette_collar": {
+            "type": "string",
+            "oneOf": [
+                {
+                    "const": "#000000",
+                    "title": "Negro"
+                },
+                {
+                    "const": "#FFFFFF",
+                    "title": "Blanco"
+                },
+                {
+                    "const": "#FF0000",
+                    "title": "Rojo"
+                },
+                {
+                    "const": "#00FF00",
+                    "title": "Verde"
+                },
+                {
+                    "const": "#0000FF",
+                    "title": "Azul"
+                },
+                {
+                    "const": "#FFFF00",
+                    "title": "Amarillo"
+                },
+                {
+                    "const": "#FFA500",
+                    "title": "Naranja"
+                },
+                {
+                    "const": "#800080",
+                    "title": "Púrpura"
+                },
+                {
+                    "const": "#00FFFF",
+                    "title": "Cian"
+                },
+                {
+                    "const": "#FFC0CB",
+                    "title": "Rosa"
+                },
+                {
+                    "const": "#808080",
+                    "title": "Gris"
+                },
+                {
+                    "const": "#800000",
+                    "title": "Granate"
+                },
+                {
+                    "const": "#008000",
+                    "title": "Verde Oscuro"
+                },
+                {
+                    "const": "#000080",
+                    "title": "Azul Marino"
+                },
+                {
+                    "const": "#FFD700",
+                    "title": "Dorado"
+                },
+                {
+                    "const": "#A52A2A",
+                    "title": "Marrón"
+                }
+            ]
+        },
+        "pet": {
+            "title": "Mascota",
+            "description": "Las características de un animal, independientes de cualquier caso. Es la fuente autoritativa de sus rasgos.",
+            "type": "object",
+            "required": [
+                "species"
+            ],
+            "properties": {
+                "species": {
+                    "type": "string",
+                    "oneOf": [
+                        {
+                            "const": "D",
+                            "title": "Perro"
+                        },
+                        {
+                            "const": "C",
+                            "title": "Gato"
+                        }
+                    ],
+                    "title": "Especie"
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Nombre"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "name_response": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "Responde a su nombre"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "gender": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "M",
+                                    "title": "Macho"
+                                },
+                                {
+                                    "const": "F",
+                                    "title": "Hembra"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Sexo"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "breed": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Raza",
+                            "description": "Texto libre. Un catálogo de razas está previsto."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_pure_bred": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "De raza pura"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "date_of_birth": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "title": "Fecha de nacimiento"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_exact_dob": {
+                    "anyOf": [
+                        {
+                            "type": "boolean",
+                            "title": "Fecha de nacimiento exacta",
+                            "description": "false indica que date_of_birth es aproximada."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "is_neutered": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Castrado/a"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "size": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 1,
+                                    "title": "Mini / Toy"
+                                },
+                                {
+                                    "const": 2,
+                                    "title": "Pequeño"
+                                },
+                                {
+                                    "const": 3,
+                                    "title": "Mediano"
+                                },
+                                {
+                                    "const": 4,
+                                    "title": "Grande"
+                                },
+                                {
+                                    "const": 5,
+                                    "title": "Gigante"
+                                }
+                            ],
+                            "title": "Tamaño"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "weight_kg": {
+                    "anyOf": [
+                        {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 999.99,
+                            "title": "Peso",
+                            "description": "Unidad: kg. Hasta dos decimales."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "height_cm": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "title": "Altura a la cruz",
+                            "description": "Unidad: cm."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_length": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 0,
+                                    "title": "Sin pelo"
+                                },
+                                {
+                                    "const": 1,
+                                    "title": "Pelo corto"
+                                },
+                                {
+                                    "const": 2,
+                                    "title": "Pelo medio"
+                                },
+                                {
+                                    "const": 3,
+                                    "title": "Pelo largo"
+                                }
+                            ],
+                            "title": "Largo del pelaje"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_pattern": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "S",
+                                    "title": "Sólido (un solo color)"
+                                },
+                                {
+                                    "const": "B",
+                                    "title": "Bicolor"
+                                },
+                                {
+                                    "const": "T",
+                                    "title": "Tricolor"
+                                },
+                                {
+                                    "const": "A",
+                                    "title": "Atigrado / brindle"
+                                },
+                                {
+                                    "const": "M",
+                                    "title": "Manchado"
+                                },
+                                {
+                                    "const": "P",
+                                    "title": "Moteado / ruano"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Carey"
+                                },
+                                {
+                                    "const": "I",
+                                    "title": "Siamés (puntos)"
+                                }
+                            ],
+                            "title": "Patrón del pelaje"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_1": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje principal"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_2": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje secundario"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "coat_color_3": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_coat",
+                            "title": "Color de pelaje terciario"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "eyes_color": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_eyes",
+                            "title": "Color de ojos"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "eyes_color_2": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_eyes",
+                            "title": "Color del segundo ojo",
+                            "description": "Solo ante heterocromía (ojos de distinto color)."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_type": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "L",
+                                    "title": "Larga"
+                                },
+                                {
+                                    "const": "M",
+                                    "title": "Media"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Corta"
+                                },
+                                {
+                                    "const": "E",
+                                    "title": "Enroscada"
+                                },
+                                {
+                                    "const": "X",
+                                    "title": "Cortada (amputada)"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Muñón"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "Sin cola (de nacimiento)"
+                                }
+                            ],
+                            "title": "Tipo de cola"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_length": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "oneOf": [
+                                {
+                                    "const": 0,
+                                    "title": "Sin cola (cortada)"
+                                },
+                                {
+                                    "const": 1,
+                                    "title": "Con cola (natural)"
+                                }
+                            ],
+                            "title": "Cola",
+                            "description": "Obsoleto: usar tail_type.",
+                            "deprecated": true
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "tail_notes": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Detalle de la cola"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "ear_type": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "E",
+                                    "title": "Erguidas / paradas"
+                                },
+                                {
+                                    "const": "C",
+                                    "title": "Caídas"
+                                },
+                                {
+                                    "const": "S",
+                                    "title": "Semierguidas (quebradas)"
+                                },
+                                {
+                                    "const": "X",
+                                    "title": "Cortadas"
+                                },
+                                {
+                                    "const": "P",
+                                    "title": "Muy peludas / con flecos"
+                                }
+                            ],
+                            "title": "Tipo de orejas"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar_color": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/palette_collar",
+                            "title": "Color del collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "collar_description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Descripción del collar"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "idtag": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "Y",
+                                    "title": "Sí"
+                                },
+                                {
+                                    "const": "N",
+                                    "title": "No"
+                                },
+                                {
+                                    "const": "U",
+                                    "title": "Sin determinar"
+                                }
+                            ],
+                            "title": "Chapita identificatoria"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "idtag_description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 255,
+                            "title": "Descripción de la chapita"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "description": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "title": "Descripción",
+                            "description": "Texto libre: señas particulares, comportamiento, contexto."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        }
+    }
+}

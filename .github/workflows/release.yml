@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar antes de publicar
+        run: bash scripts/check.sh
+
+      - name: Publicar la release con dist adjunto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -r "meidam-ar-${GITHUB_REF_NAME}.zip" standard exchange dist LICENSE README.md
+          {
+            echo "Versiones incluidas:"
+            echo
+            for file in standard/*.json; do
+              echo "- MEIDAM-AR $(jq -r '.version' "$file") ($(jq -r '.status' "$file"), $(jq -r '.released_at' "$file"))"
+            done
+            for file in exchange/*.json; do
+              echo "- MEIDAM-AR Intercambio $(jq -r '.version' "$file") ($(jq -r '.status' "$file"), $(jq -r '.released_at' "$file")), datos $(jq -r '.data_version' "$file")"
+            done
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "meidam-ar-${GITHUB_REF_NAME}.zip" --title "$GITHUB_REF_NAME" --notes-file notes.md

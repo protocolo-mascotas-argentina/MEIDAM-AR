@@ -1,0 +1,6 @@
+/.github export-ignore
+/scripts export-ignore
+/.gitattributes export-ignore
+/CONTRIBUTING.md export-ignore
+*.json text eol=lf
+*.md text eol=lf

@@ -1,0 +1,13 @@
+{
+    "name": "protocolo-mascotas-argentina/meidam-ar",
+    "description": "MEIDAM-AR: Modelo Estándar de Intercambio de Datos Abiertos de Mascotas de Argentina y su protocolo de intercambio. Versiones congeladas en JSON, JSON Schema y OpenAPI.",
+    "type": "library",
+    "license": "CC-BY-4.0",
+    "keywords": ["mascotas", "pets", "open-data", "datos-abiertos", "json-schema", "openapi", "argentina", "standard"],
+    "homepage": "https://misionmascota.org/desarrolladores",
+    "support": {
+        "issues": "https://github.com/protocolo-mascotas-argentina/MEIDAM-AR/issues",
+        "source": "https://github.com/protocolo-mascotas-argentina/MEIDAM-AR"
+    },
+    "require": {}
+}
