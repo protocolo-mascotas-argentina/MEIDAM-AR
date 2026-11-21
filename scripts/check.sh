@@ -6,6 +6,7 @@
 #   4. no version file present in a tag was edited or removed afterwards.
 # Needs bash, jq and git (with tags fetched). Run from the repository root.
 set -euo pipefail
+shopt -s nullglob
 
 fail=0
 error() { echo "::error::$*"; fail=1; }
@@ -56,4 +57,4 @@ if [[ $fail -ne 0 ]]; then
     exit 1
 fi
 
-echo "OK: $(ls standard | wc -l) versiones de datos, $(ls exchange | wc -l) del protocolo."
+echo "OK: $(find standard -name "*.json" | wc -l) versiones de datos, $(find exchange -name "*.json" | wc -l) del protocolo."
